@@ -261,6 +261,24 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(location.hash.startsWith('#g='))loadLink();
   else resetGame();
 });
+function renderBoard(){
+  const e=$('board');if(!e)return;e.innerHTML='';
+  if(!sn.length)init();
+  const b=sn[vi].b,l=sn[vi].lm,ck=chk(b,tn)?tn:null;
+  for(let ri=0;ri<8;ri++)for(let ci=0;ci<8;ci++){
+    const r=flipped?7-ri:ri,c=flipped?7-ci:ci,q=document.createElement('div');
+    q.className='sq '+((r+c)%2===0?'light':'dark');
+    if(sl&&sl.r===r&&sl.c===c&&vi===sn.length-1)q.classList.add('sel');
+    if(l&&((l.f.r===r&&l.f.c===c)||(l.t.r===r&&l.t.c===c)))q.classList.add('last');
+    const p=b[r][c];if(p&&p[1]==='K'&&p[0]===ck)q.classList.add('check');
+    if(p){const s=document.createElement('span');s.className='piece '+p[0];s.textContent=U[p];q.appendChild(s);}
+    if(vi===sn.length-1){const m=lg.find(x=>x.t.r===r&&x.t.c===c);if(m){const k=document.createElement('div');k.className=p?'cap':'dot';q.appendChild(k);}}
+    q.onclick=()=>clkSq(r,c);e.appendChild(q);
+  }
+}
+renderBots();
+if(location.hash.startsWith('#g='))loadLink();
+else resetGame();
 </script>
 </body>
 </html>
