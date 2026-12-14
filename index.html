@@ -3,504 +3,148 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CHEF CHESS · Rapid & Online Edition</title>
+<title>CHEF CHESS · Rapid & Online</title>
 <style>
   :root {
-    --bg-cream: #FAF6EE;
-    --bg-card: #FFFFFF;
-    --ink: #141413;
-    --accent-orange: #FF4D00;
-    --accent-gold: #F5B800;
-    --board-light: #F3EAD8;
-    --board-dark: #B58863;
-    --highlight: rgba(245, 184, 0, 0.55);
-    --legal-dot: rgba(20, 20, 19, 0.22);
-    --border-ink: 2px solid #141413;
+    --bg: #FAF6EE; --card: #FFFFFF; --ink: #141413;
+    --orange: #FF4D00; --gold: #F5B800;
+    --light: #F3EAD8; --dark: #B58863;
   }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-
-  body {
-    background-color: var(--bg-cream);
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 24px;
-    border-bottom: var(--border-ink);
-    background: var(--bg-card);
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .brand-badge {
-    background: var(--ink);
-    color: var(--bg-cream);
-    font-weight: 900;
-    font-size: 1.2rem;
-    padding: 4px 10px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  .brand-sub {
-    font-family: monospace;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--accent-orange);
-    text-transform: uppercase;
-  }
-
-  .header-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  button {
-    cursor: pointer;
-    border: var(--border-ink);
-    background: var(--bg-card);
-    color: var(--ink);
-    font-weight: 700;
-    padding: 8px 14px;
-    border-radius: 6px;
-    font-size: 0.9rem;
-    transition: transform 0.1s, background 0.15s;
-  }
-
-  button:hover {
-    background: var(--accent-gold);
-    transform: translateY(-1px);
-  }
-
-  button.primary {
-    background: var(--accent-orange);
-    color: #FFF;
-  }
-
-  button.primary:hover {
-    background: #e04300;
-  }
-
-  main {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 340px 1fr 340px;
-    gap: 20px;
-    padding: 20px;
-    max-width: 1650px;
-    width: 100%;
-    margin: 0 auto;
-    align-items: start;
-  }
-
-  @media (max-width: 1180px) {
-    main {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .panel {
-    background: var(--bg-card);
-    border: var(--border-ink);
-    border-radius: 10px;
-    padding: 16px;
-    box-shadow: 4px 4px 0px var(--ink);
-  }
-
-  .panel-title {
-    font-size: 1.05rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: var(--border-ink);
-    padding-bottom: 8px;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .mode-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 6px;
-    margin-bottom: 14px;
-  }
-
-  .mode-tabs button {
-    padding: 8px 6px;
-    font-size: 0.8rem;
-    text-align: center;
-  }
-
-  .mode-tabs button.active {
-    background: var(--ink);
-    color: var(--bg-cream);
-  }
-
-  .bot-list {
-    max-height: 540px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-right: 4px;
-  }
-
-  .bot-ticket {
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    padding: 10px;
-    background: var(--bg-cream);
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: all 0.12s;
-  }
-
-  .bot-ticket:hover, .bot-ticket.selected {
-    background: var(--accent-gold);
-    transform: translateX(3px);
-  }
-
-  .ticket-num {
-    font-family: monospace;
-    font-size: 0.75rem;
-    font-weight: 800;
-    color: var(--accent-orange);
-    display: block;
-  }
-
-  .ticket-name {
-    font-weight: 900;
-    font-size: 0.95rem;
-  }
-
-  .ticket-desc {
-    font-size: 0.78rem;
-    color: #444;
-  }
-
-  .ticket-elo {
-    font-family: monospace;
-    font-weight: 900;
-    background: var(--ink);
-    color: #FFF;
-    padding: 3px 7px;
-    border-radius: 4px;
-    font-size: 0.8rem;
-  }
-
-  .share-box {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .share-box textarea {
-    width: 100%;
-    height: 75px;
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    padding: 8px;
-    font-family: monospace;
-    font-size: 0.78rem;
-    resize: none;
-    background: var(--bg-cream);
-  }
-
-  .badge-info {
-    background: #FFF3CD;
-    border: 1px solid #141413;
-    padding: 8px;
-    border-radius: 6px;
-    font-size: 0.82rem;
-    line-height: 1.35;
-  }
-
-  .board-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .player-bar {
-    width: 100%;
-    max-width: 680px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--bg-card);
-    border: var(--border-ink);
-    border-radius: 8px;
-    padding: 10px 16px;
-    box-shadow: 3px 3px 0px var(--ink);
-  }
-
-  .player-info {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .player-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 6px;
-    background: var(--accent-orange);
-    color: #FFF;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    border: 1.5px solid var(--ink);
-  }
-
-  .clock {
-    font-family: monospace;
-    font-size: 1.3rem;
-    font-weight: 900;
-    background: var(--bg-cream);
-    border: 1.5px solid var(--ink);
-    padding: 4px 12px;
-    border-radius: 6px;
-  }
-
-  .clock.active {
-    background: var(--accent-gold);
-  }
-
-  .board-wrapper {
-    position: relative;
-    width: min(82vw, 680px);
-    height: min(82vw, 680px);
-    border: 4px solid var(--ink);
-    border-radius: 8px;
-    box-shadow: 6px 6px 0px var(--ink);
-    overflow: hidden;
-    background: var(--board-dark);
-  }
-
-  .board {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    grid-template-rows: repeat(8, 1fr);
-    width: 100%;
-    height: 100%;
-  }
-
-  .square {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-    cursor: pointer;
-  }
-
-  .square.light { background: var(--board-light); }
-  .square.dark { background: var(--board-dark); }
-  .square.selected { background: var(--highlight) !important; }
-  .square.last-move { box-shadow: inset 0 0 0 4px rgba(255, 77, 0, 0.55); }
-  .square.in-check { background: radial-gradient(circle, #ff3b30 0%, #b00020 90%) !important; }
-
-  .piece {
-    font-size: clamp(2.4rem, 6.2vw, 4.3rem);
-    line-height: 1;
-    transition: transform 0.08s;
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.28));
-  }
-
-  .piece.white {
-    color: #FFFFFF;
-    text-shadow: -1.5px -1.5px 0 #141413, 1.5px -1.5px 0 #141413, -1.5px 1.5px 0 #141413, 1.5px 1.5px 0 #141413;
-  }
-
-  .piece.black {
-    color: #181818;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.35);
-  }
-
-  .legal-dot {
-    width: 28%;
-    height: 28%;
-    border-radius: 50%;
-    background: var(--legal-dot);
-    pointer-events: none;
-  }
-
-  .legal-capture {
-    position: absolute;
-    inset: 6%;
-    border-radius: 50%;
-    border: 5px solid var(--legal-dot);
-    pointer-events: none;
-  }
-
-  .coord-rank {
-    position: absolute;
-    top: 3px;
-    left: 4px;
-    font-size: 0.7rem;
-    font-weight: 800;
-    opacity: 0.7;
-  }
-
-  .coord-file {
-    position: absolute;
-    bottom: 2px;
-    right: 4px;
-    font-size: 0.7rem;
-    font-weight: 800;
-    opacity: 0.7;
-  }
-
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(20, 20, 19, 0.72);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    padding: 16px;
-  }
-
-  .modal-overlay.open {
-    display: flex;
-  }
-
-  .modal-card {
-    background: var(--bg-card);
-    border: 3px solid var(--ink);
-    border-radius: 12px;
-    padding: 24px;
-    max-width: 480px;
-    width: 100%;
-    box-shadow: 8px 8px 0px var(--ink);
-    text-align: center;
-  }
-
-  .promo-choices {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-top: 16px;
-  }
-
-  .promo-btn {
-    font-size: 2.8rem;
-    padding: 14px 6px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .promo-btn span {
-    font-size: 0.75rem;
-    font-weight: 800;
-  }
-
-  .moves-box {
-    height: 260px;
-    overflow-y: auto;
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    background: var(--bg-cream);
-    padding: 8px;
-    font-family: monospace;
-    font-size: 0.88rem;
-  }
-
-  .move-row {
-    display: grid;
-    grid-template-columns: 42px 1fr 1fr;
-    padding: 4px 6px;
-    border-bottom: 1px solid #e2dacb;
-  }
-
-  .move-cell {
-    cursor: pointer;
-    padding: 2px 5px;
-    border-radius: 4px;
-  }
-
-  .move-cell:hover, .move-cell.active {
-    background: var(--accent-gold);
-    font-weight: 900;
-  }
-
-  .eval-bar-wrap {
-    margin: 12px 0;
-  }
-
-  .eval-bar {
-    height: 18px;
-    width: 100%;
-    background: #141413;
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    overflow: hidden;
-    display: flex;
-  }
-
-  .eval-white {
-    background: #FFFFFF;
-    height: 100%;
-    width: 50%;
-    transition: width 0.3s;
-  }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 12px;
-    text-align: left;
-  }
-
-  .stat-item {
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    padding: 8px;
-    background: var(--bg-cream);
-    font-size: 0.82rem;
-  }
-
-  .stat-item strong {
-    display: block;
-    font-size: 1.1rem;
-    color: var(--accent-orange);
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 2px solid var(--ink); background: var(--card); flex-wrap: wrap; gap: 10px; }
+  .badge { background: var(--ink); color: var(--bg); font-weight: 900; padding: 4px 10px; font-size: 1.1rem; }
+  .sub { font-family: monospace; font-size: 0.8rem; font-weight: 800; color: var(--orange); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { cursor: pointer; border: 2px solid var(--ink); background: var(--card); color: var(--ink); font-weight: 800; padding: 7px 12px; border-radius: 6px; font-size: 0.85rem; }
+  button:hover, button.active { background: var(--gold); }
+  button.primary { background: var(--orange); color: #FFF; }
+  main { flex: 1; display: grid; grid-template-columns: 320px 1fr 320px; gap: 18px; padding: 16px; max-width: 1550px; width: 100%; margin: 0 auto; }
+  @media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 14px; box-shadow: 4px 4px 0 var(--ink); }
+  .ptitle { font-weight: 900; text-transform: uppercase; border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .tabs button.active { background: var(--ink); color: var(--bg); }
+  .bots { max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+  .ticket { border: 1.5px solid var(--ink); border-radius: 6px; padding: 9px; background: var(--bg); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .ticket.selected, .ticket:hover { background: var(--gold); }
+  .elo { font-family: monospace; font-weight: 900; background: var(--ink); color: #FFF; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; }
+  .board-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .pbar { width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 2px solid var(--ink); border-radius: 8px; padding: 8px 14px; box-shadow: 3px 3px 0 var(--ink); }
+  .clock { font-family: monospace; font-size: 1.2rem; font-weight: 900; background: var(--bg); border: 1.5px solid var(--ink); padding: 3px 10px; border-radius: 5px; }
+  .clock.active { background: var(--gold); }
+  .bwrap { width: min(90vw, 640px); height: min(90vw, 640px); border: 4px solid var(--ink); border-radius: 8px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
+  .board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; height: 100%; }
+  .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; }
+  .sq.light { background: var(--light); } .sq.dark { background: var(--dark); }
+  .sq.sel { background: rgba(245,184,0,0.65) !important; }
+  .sq.last { box-shadow: inset 0 0 0 4px rgba(255,77,0,0.6); }
+  .sq.check { background: #e53935 !important; }
+  .piece { font-size: clamp(2.2rem, 7vw, 4.1rem); line-height: 1; }
+  .piece.w { color: #FFF; text-shadow: -1.5px -1.5px 0 #141413, 1.5px -1.5px 0 #141413, -1.5px 1.5px 0 #141413, 1.5px 1.5px 0 #141413; }
+  .piece.b { color: #181818; }
+  .dot { width: 28%; height: 28%; border-radius: 50%; background: rgba(20,20,19,0.25); pointer-events: none; }
+  .cap { position: absolute; inset: 6%; border-radius: 50%; border: 4px solid rgba(20,20,19,0.25); pointer-events: none; }
+  .moves { height: 220px; overflow-y: auto; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--bg); padding: 8px; font-family: monospace; font-size: 0.85rem; }
+  .mrow { display: grid; grid-template-columns: 38px 1fr 1fr; padding: 3px 4px; border-bottom: 1px solid #e0d6c3; }
+  .mcell { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+  .mcell.active { background: var(--gold); font-weight: 900; }
+  .ebar { height: 16px; width: 100%; background: #141413; border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; margin: 6px 0 12px; }
+  .ewhite { background: #FFF; height: 100%; width: 50%; transition: width 0.3s; }
+  .modal { position: fixed; inset: 0; background: rgba(20,20,19,0.75); display: none; align-items: center; justify-content: center; z-index: 99; padding: 16px; }
+  .modal.open { display: flex; }
+  .mcard { background: var(--card); border: 3px solid var(--ink); border-radius: 12px; padding: 20px; max-width: 440px; width: 100%; text-align: center; box-shadow: 6px 6px 0 var(--ink); }
+  .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; text-align: left; }
+  .sbox { border: 1.5px solid var(--ink); border-radius: 6px; padding: 8px; background: var(--bg); font-size: 0.82rem; }
+  .sbox strong { display: block; font-size: 1.1rem; color: var(--orange); }
+  textarea, input[type=text] { width: 100%; border: 1.5px solid var(--ink); border-radius: 6px; padding: 8px; font-size: 0.82rem; background: var(--bg); }
 </style>
 </head>
 <body>
-
 <header>
-  <div class="brand">
-    <span class="brand-badge">CHEF CHESS</span>
-    <span class="brand-sub">Order Nº 001 · Rapid 10+0 · Édition Partageable</span>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="badge">CHEF CHESS</span>
+    <span class="sub">ORDER Nº 001 · RAPID 10+0</span>
   </div>
-  <div class="header-actions">
+  <div class="actions">
     <button onclick="resetGame()">Nouvelle Partie</button>
-    <button onclick="flipBoard()">Retourner l'échiquier</button>
+    <button onclick="flipped=!flipped;renderBoard()">Retourner</button>
+    <button onclick="toggleFS()">Plein Écran</button>
+    <button class="primary" onclick="copyLink()">Lien Ami</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="ptitle"><span>Menu du Chef</span><span id="mlabel" style="color:var(--orange);font-size:0.75rem;">VS BOT</span></div>
+    <div class="tabs">
+      <button id="t-bot" class="active" onclick="setMode('bot')">20 Bots</button>
+      <button id="t-friend" onclick="setMode('friend')">2 Joueurs</button>
+      <button id="t-online" onclick="setMode('online')">En Ligne</button>
+    </div>
+    <div id="p-bot"><div class="bots" id="bot-list"></div></div>
+    <div id="p-friend" style="display:none;">
+      <p style="font-size:0.85rem;margin-bottom:10px;">Jouez à 2 sur le même écran.</p>
+      <label style="display:flex;gap:8px;font-weight:700;font-size:0.85rem;margin-bottom:12px;">
+        <input type="checkbox" id="autoflip"> Retourner auto à chaque coup
+      </label>
+      <button class="primary" style="width:100%;" onclick="setMode('friend');resetGame();">Démarrer à 2</button>
+    </div>
+    <div id="p-online" style="display:none;flex-direction:column;gap:8px;">
+      <p style="font-size:0.82rem;">1. Joue ton coup puis copie le lien.<br>2. Envoie-le à ton ami sur WhatsApp/Discord.</p>
+      <button class="primary" onclick="copyLink()">Copier le lien du coup</button>
+      <textarea id="linkbox" rows="3" readonly></textarea>
+      <input type="text" id="pastebox" placeholder="Colle ici le lien reçu d'un ami...">
+      <button onclick="loadLink()">Charger la partie de mon ami</button>
+    </div>
+  </section>
+
+  <section class="board-col">
+    <div class="pbar">
+      <strong id="top-name">Bobby Fischer (2780)</strong>
+      <div class="clock" id="c-black">10:00</div>
+    </div>
+    <div class="bwrap"><div class="board" id="board"></div></div>
+    <div class="pbar">
+      <strong>Toi (Blancs)</strong>
+      <div class="clock active" id="c-white">10:00</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ptitle"><span>Analyse & Coups</span><span id="status" style="font-size:0.75rem;background:var(--gold);padding:2px 6px;border-radius:4px;">En cours</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;"><span>Évaluation</span><span id="escore">0.0</span></div>
+    <div class="ebar"><div class="ewhite" id="efill"></div></div>
+    <div class="moves" id="moves"></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;">
+      <button onclick="jump(0)">|&lt;</button>
+      <button onclick="jump(vIdx-1)">&lt;</button>
+      <button onclick="jump(vIdx+1)">&gt;</button>
+      <button onclick="jump(snaps.length-1)">&gt;|</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button style="flex:1;" onclick="endGame('Abandon')">Abandonner</button>
+      <button class="primary" style="flex:1;" onclick="document.getElementById('rmodal').classList.add('open')">Bilan</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="pmodal">
+  <div class="mcard">
+    <h3>PROMOTION DU PION</h3>
+    <div class="pgrid">
+      <button style="font-size:2.2rem;" onclick="promo('Q')">♕</button>
+      <button style="font-size:2.2rem;" onclick="promo('R')">♖</button>
+      <button style="font-size:2.2rem;" onclick="promo('B')">♗</button>
+      <button style="font-size:2.2rem;" onclick="promo('N')">♘</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="rmodal">
+  <div class="mcard">
+    <div style="font-family:monospace;color:var(--orange);font-weight:800;">BILAN STYLE CHESS.COM</div>
+    <h2 id="rtitle" style="margin:6px 0;">Partie Terminée</h2>
+    <div class="sgrid">
+      <div class="sbox">Précision Blancs<strong id="accw">88.5%</strong></div>
