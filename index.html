@@ -214,3 +214,19 @@ function drawM(){const e=$('moves');if(!e)return;e.innerHTML='';for(let i=0;i<hs
 function jump(i){if(i<0||i>=sn.length)return;vi=i;renderBoard();drawM();uEv(sn[vi].ev);}
 function uEv(s){if($('efill'))$('efill').style.width=(50+Math.max(-10,Math.min(10,s))*5)+'%';if($('escore'))$('escore').textContent=(s>0?'+':'')+s.toFixed(1);}
 function uClk(){const f=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if($('c-white')){$('c-white').textContent=f(wt);$('c-white').classList.toggle('active',tn==='w'&&!ov);}if($('c-black')){$('c-black').textContent=f(blt);$('c-black').classList.toggle('active',tn==='b'&&!ov);}}
+function initGame(){
+  if(typeof reset === 'function') reset();
+  else if(typeof start === 'function') start();
+  else { renderBoard(); uClk(); }
+}
+window.addEventListener('DOMContentLoaded', () => {
+  if(typeof renderBots === 'function') renderBots();
+  if(location.hash && location.hash.startsWith('#g=') && typeof loadHash === 'function') {
+    loadHash();
+  } else {
+    initGame();
+  }
+});
+</script>
+</body>
+</html>
