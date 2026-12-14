@@ -148,3 +148,15 @@
     <h2 id="rtitle" style="margin:6px 0;">Partie Terminée</h2>
     <div class="sgrid">
       <div class="sbox">Précision Blancs<strong id="accw">88.5%</strong></div>
+      function endG(t){ov=true;clearInterval(tm);document.getElementById('st').textContent='Fin';document.getElementById('rtit').textContent=t;document.getElementById('bc').textContent=Math.max(1,Math.floor(hs.length*.65));document.getElementById('blc').textContent=Math.floor(hs.length*.1);document.getElementById('rmod').classList.add('open');}
+function fs(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{});}
+function resetG(){if(location.hash)history.replaceState(null,'',' ');init();}
+function gUrl(){return location.origin+location.pathname+'#g='+btoa(unescape(encodeURIComponent(JSON.stringify({b:bd,t:tn,h:hs,lm}))));}
+function copyL(){const u=gUrl();document.getElementById('lbox').value=u;navigator.clipboard?.writeText(u).catch(()=>{});alert('Lien copié !');}
+function apC(c){try{const d=JSON.parse(decodeURIComponent(escape(atob(c))));bd=d.b;tn=d.t;hs=d.h||[];lm=d.lm||null;const ev=evB(bd)/100;sn.push({b:cln(bd),lm,ev});vi=sn.length-1;sMode('online');flip=(tn==='b');drawB();drawM();uEv(ev);return true;}catch(e){return false;}}
+function loadL(){const v=document.getElementById('pbox').value.trim();const c=v.includes('#g=')?v.split('#g=')[1]:v;if(apC(c))alert('Partie chargée !');else alert('Lien invalide.');}
+drawBots();init();if(location.hash.startsWith('#g='))apC(location.hash.slice(3));
+</script>
+</body>
+</html>
+
