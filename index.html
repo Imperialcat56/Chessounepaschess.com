@@ -248,4 +248,16 @@ function att(b,r,c,by){for(let i=0;i<8;i++)for(let j=0;j<8;j++)if(b[i][j]&&b[i][
 function drawM(){const e=document.getElementById('moves');e.innerHTML='';for(let i=0;i<hs.length;i+=2){const d=document.createElement('div');d.className='mrow';d.innerHTML=`<span>${i/2+1}.</span><span class="mcell ${vi===i+1?'act':''}" onclick="jmp(${i+1})">${hs[i]}</span><span class="mcell ${vi===i+2?'act':''}" onclick="jmp(${i+2})">${hs[i+1]||''}</span>`;e.appendChild(d);}e.scrollTop=e.scrollHeight;}
 function jmp(i){if(i<0||i>=sn.length)return;vi=i;drawB();drawM();uEv(sn[vi].ev);}
 function uEv(s){document.getElementById('efill').style.width=(50+Math.max(-10,Math.min(10,s))*5)+'%';document.getElementById('esc').textContent=(s>0?'+':'')+s.toFixed(1);}
+function uClk(){const f=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;document.getElementById('c-white').textContent=f(wt);document.getElementById('c-black').textContent=f(blt);document.getElementById('c-white').classList.toggle('active',tn==='w'&&!ov);document.getElementById('c-black').classList.toggle('active',tn==='b'&&!ov);}
+function endGame(t){ov=true;clearInterval(tm);document.getElementById('status').textContent='Fin';document.getElementById('rtitle').textContent=t;document.getElementById('bestc').textContent=Math.max(1,Math.floor(hs.length*.65));document.getElementById('blundc').textContent=Math.floor(hs.length*.1);document.getElementById('rmodal').classList.add('open');}
+function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{});}
+function resetGame(){if(location.hash)history.replaceState(null,'',' ');init();}
+function gUrl(){return location.origin+location.pathname+'#g='+btoa(unescape(encodeURIComponent(JSON.stringify({b:bd,t:tn,h:hs,lm}))));}
+function copyLink(){const u=gUrl();document.getElementById('linkbox').value=u;navigator.clipboard?.writeText(u).catch(()=>{});alert('Lien copié !');}
+function apC(c){try{const d=JSON.parse(decodeURIComponent(escape(atob(c))));bd=d.b;tn=d.t;hs=d.h||[];lm=d.lm||null;const ev=evB(bd)/100;sn.push({b:cln(bd),lm,ev});vi=sn.length-1;setMode('online');flipped=(tn==='b');renderBoard();drawM();uEv(ev);return true;}catch(e){return false;}}
+function loadLink(){const v=document.getElementById('pastebox').value.trim();const c=v.includes('#g=')?v.split('#g=')[1]:v;if(apC(c))alert('Partie chargée !');else alert('Lien invalide.');}
+renderBots();init();if(location.hash.startsWith('#g='))apC(location.hash.slice(3));
+</script>
+</body>
+</html>
 
