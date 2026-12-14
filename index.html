@@ -1,3 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHEF CHESS</title>
+<style>
+  :root{--bg:#FAF6EE;--card:#FFF;--ink:#141413;--org:#FF4D00;--gld:#F5B800;--l:#F3EAD8;--d:#B58863}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+  body{background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:2px solid var(--ink);background:var(--card);flex-wrap:wrap;gap:8px}
+  .badge{background:var(--ink);color:var(--bg);font-weight:900;padding:4px 10px}
+  button{cursor:pointer;border:2px solid var(--ink);background:var(--card);font-weight:800;padding:7px 11px;border-radius:6px;font-size:.85rem}
+  button:hover,button.active{background:var(--gld)}
+  button.pri{background:var(--org);color:#FFF}
+  main{display:grid;grid-template-columns:300px 1fr 300px;gap:16px;padding:14px;max-width:1500px;width:100%;margin:auto}
+  @media(max-width:1024px){main{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:14px;box-shadow:4px 4px 0 var(--ink)}
+  .ptitle{font-weight:900;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:10px}
+  .tabs button.active{background:var(--ink);color:var(--bg)}
+  .bots{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+  .ticket{border:1.5px solid var(--ink);border-radius:6px;padding:8px;background:var(--bg);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  .ticket.selected,.ticket:hover{background:var(--gld)}
+  .elo{font-family:monospace;font-weight:900;background:var(--ink);color:#FFF;padding:2px 6px;border-radius:4px}
+  .bcol{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .pbar{width:100%;max-width:620px;display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:8px 14px;box-shadow:3px 3px 0 var(--ink)}
+  .clk{font-family:monospace;font-size:1.15rem;font-weight:900;background:var(--bg);border:1.5px solid var(--ink);padding:3px 9px;border-radius:5px}
+  .clk.active{background:var(--gld)}
+  .bwrap{width:min(92vw,620px);height:min(92vw,620px);border:4px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
+  .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+  .sq.light{background:var(--l)}.sq.dark{background:var(--d)}
+  .sq.sel{background:rgba(245,184,0,.65)!important}
+  .sq.last{box-shadow:inset 0 0 0 4px rgba(255,77,0,.6)}
+  .sq.check{background:#e53935!important}
+  .piece{font-size:clamp(2.2rem,7.5vw,4rem);line-height:1}
+  .piece.w{color:#FFF;text-shadow:-1.5px -1.5px 0 #141413,1.5px -1.5px 0 #141413,-1.5px 1.5px 0 #141413,1.5px 1.5px 0 #141413}
+  .piece.b{color:#181818}
+  .dot{width:28%;height:28%;border-radius:50%;background:rgba(20,20,19,.25)}
+  .cap{position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(20,20,19,.25)}
+  .moves{height:200px;overflow-y:auto;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);padding:8px;font-family:monospace;font-size:.85rem}
+  .mrow{display:grid;grid-template-columns:36px 1fr 1fr;padding:3px;border-bottom:1px solid #e0d6c3}
+  .mcell{cursor:pointer;padding:2px 4px;border-radius:4px}.mcell.active{background:var(--gld);font-weight:900}
+  .ebar{height:15px;width:100%;background:#141413;border:1.5px solid var(--ink);border-radius:5px;overflow:hidden;margin:6px 0 10px}
+  .ew{background:#FFF;height:100%;width:50%;transition:width .3s}
+  .modal{position:fixed;inset:0;background:rgba(20,20,19,.75);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+  .modal.open{display:flex}
+  .mcard{background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:6px 6px 0 var(--ink)}
+  .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;text-align:left}
+  .sbox{border:1.5px solid var(--ink);border-radius:6px;padding:8px;background:var(--bg);font-size:.82rem}
+  .sbox strong{display:block;font-size:1.1rem;color:var(--org)}
+  textarea,input[type=text]{width:100%;border:1.5px solid var(--ink);border-radius:6px;padding:8px;font-size:.82rem;background:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:8px"><span class="badge">CHEF CHESS</span><strong style="color:var(--org);font-family:monospace">ORDER Nº 001</strong></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button onclick="resetGame()">Nouvelle</button>
+    <button onclick="flipped=!flipped;renderBoard()">Retourner</button>
+    <button onclick="toggleFS()">Plein Écran</button>
+    <button class="pri" onclick="copyLink()">Lien Ami</button>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <div class="ptitle"><span>Menu</span><span id="mlabel" style="color:var(--org);font-size:.75rem">VS BOT</span></div>
+    <div class="tabs">
+      <button id="t-bot" class="active" onclick="setMode('bot')">20 Bots</button>
+      <button id="t-friend" onclick="setMode('friend')">2 Joueurs</button>
+      <button id="t-online" onclick="setMode('online')">En Ligne</button>
+    </div>
+    <div id="p-bot"><div class="bots" id="bot-list"></div></div>
+    <div id="p-friend" style="display:none">
+      <label style="display:flex;gap:8px;font-weight:700;font-size:.85rem;margin-bottom:10px"><input type="checkbox" id="autoflip"> Retourner auto</label>
+      <button class="pri" style="width:100%" onclick="setMode('friend');resetGame()">Lancer à 2</button>
+    </div>
+    <div id="p-online" style="display:none;flex-direction:column;gap:8px">
+      <button class="pri" onclick="copyLink()">Copier le lien du coup</button>
+      <textarea id="linkbox" rows="2" readonly></textarea>
+      <input type="text" id="pastebox" placeholder="Colle le lien d'un ami...">
+      <button onclick="loadLink()">Charger la partie</button>
+    </div>
+  </section>
+  <section class="bcol">
+    <div class="pbar"><strong id="top-name">Bobby Fischer (2780)</strong><div class="clk" id="c-black">10:00</div></div>
+    <div class="bwrap"><div class="board" id="board"></div></div>
+    <div class="pbar"><strong>Toi (Blancs)</strong><div class="clk active" id="c-white">10:00</div></div>
+  </section>
+  <section class="panel">
+    <div class="ptitle"><span>Analyse</span><span id="status" style="background:var(--gld);padding:2px 6px;border-radius:4px;font-size:.75rem">En cours</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:800"><span>Éval</span><span id="escore">0.0</span></div>
+    <div class="ebar"><div class="ew" id="efill"></div></div>
+    <div class="moves" id="moves"></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px">
+      <button onclick="jump(0)">|&lt;</button><button onclick="jump(vi-1)">&lt;</button><button onclick="jump(vi+1)">&gt;</button><button onclick="jump(sn.length-1)">&gt;|</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button style="flex:1" onclick="endGame('Abandon')">Abandonner</button>
+      <button class="pri" style="flex:1" onclick="document.getElementById('rmodal').classList.add('open')">Bilan</button>
+    </div>
+  </section>
+</main>
+<div class="modal" id="pmodal"><div class="mcard"><h3>PROMOTION</h3><div class="pgrid">
+  <button style="font-size:2rem" onclick="promo('Q')">♕</button><button style="font-size:2rem" onclick="promo('R')">♖</button>
+  <button style="font-size:2rem" onclick="promo('B')">♗</button><button style="font-size:2rem" onclick="promo('N')">♘</button>
+</div></div></div>
+<div class="modal" id="rmodal"><div class="mcard">
+  <h2 id="rtitle">Partie Terminée</h2>
+  <div class="sgrid">
+    <div class="sbox">Précision Blancs<strong>88.5%</strong></div><div class="sbox">Précision Noirs<strong>82.0%</strong></div>
+    <div class="sbox">Meilleurs coups<strong id="bestc">10</strong></div><div class="sbox">Gaffes<strong id="blundc">1</strong></div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button style="flex:1" onclick="document.getElementById('rmodal').classList.remove('open')">Analyser</button>
+    <button class="pri" style="flex:1" onclick="document.getElementById('rmodal').classList.remove('open');resetGame()">Rejouer</button>
+  </div>
+</div></div>
 <script>
 const BOTS=[{n:"001",name:"Martin",elo:500,d:1,b:.65},{n:"002",name:"Lucas",elo:600,d:1,b:.55},{n:"003",name:"Camille",elo:700,d:1,b:.45},{n:"004",name:"Noémie",elo:800,d:1,b:.35},{n:"005",name:"Enzo",elo:900,d:1,b:.25},{n:"006",name:"Sami",elo:1000,d:2,b:.45},{n:"007",name:"Chloé",elo:1100,d:2,b:.35},{n:"008",name:"Nelson",elo:1200,d:2,b:.28},{n:"009",name:"Julien",elo:1300,d:2,b:.2},{n:"010",name:"Sarah",elo:1400,d:2,b:.14},{n:"011",name:"Karim",elo:1500,d:2,b:.08},{n:"012",name:"Elena",elo:1600,d:3,b:.3},{n:"013",name:"Maxime",elo:1700,d:3,b:.2},{n:"014",name:"Sofia",elo:1800,d:3,b:.12},{n:"015",name:"Alexandre",elo:1900,d:3,b:.06},{n:"016",name:"Victor",elo:2000,d:3,b:.02},{n:"017",name:"Levy Rozman",elo:2350,d:3,b:.01},{n:"018",name:"Hikaru",elo:2750,d:3,b:0},{n:"019",name:"Bobby Fischer",elo:2780,d:3,b:0},{n:"020",name:"Magnus",elo:2880,d:3,b:0}];
 const U={wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",bK:"♚",bQ:"♛",bR:"♜",bB:"♝",bN:"♞",bP:"♟"},V={P:100,N:320,B:330,R:500,Q:900,K:20000};
@@ -9,12 +129,10 @@ function init(){
   bd=[['bR','bN','bB','bQ','bK','bB','bN','bR'],['bP','bP','bP','bP','bP','bP','bP','bP'],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],['wP','wP','wP','wP','wP','wP','wP','wP'],['wR','wN','wB','wQ','wK','wB','wN','wR']].map(r=>r.map(x=>x||null));
   tn='w';sl=null;lg=[];lm=null;ov=false;pp=null;hs=[];cs={wK:1,wQ:1,bK:1,bQ:1};ep=null;wt=600;blt=600;sn=[{b:cln(bd),lm:null,ev:0}];vi=0;
   clearInterval(tm);tm=setInterval(()=>{if(ov)return;if(tn==='w'){wt--;if(wt<=0)endG('Temps écoulé');}else{blt--;if(blt<=0)endG('Temps écoulé');}uClk();},1000);
-  uClk();renderBoard();drawM();uEv(0);
-  if($('status'))$('status').textContent='En cours';
-  if($('status-badge'))$('status-badge').textContent='En cours';
+  uClk();renderBoard();drawM();uEv(0);if($('status'))$('status').textContent='En cours';
 }
 function renderBots(){
-  const e=$('bot-list')||$('blist');if(!e)return;e.innerHTML='';
+  const e=$('bot-list');if(!e)return;e.innerHTML='';
   BOTS.forEach(x=>{const d=document.createElement('div');d.className='ticket'+(bt.n===x.n?' selected':'');d.innerHTML=`<div><small style="color:#FF4D00;font-weight:800">ORDER Nº ${x.n}</small><br><strong>${x.name}</strong></div><span class="elo">${x.elo}</span>`;d.onclick=()=>{bt=x;if($('top-name'))$('top-name').textContent=`${x.name} (${x.elo})`;renderBots();resetGame();};e.appendChild(d);});
 }
 function setMode(m){
@@ -96,14 +214,3 @@ function drawM(){const e=$('moves');if(!e)return;e.innerHTML='';for(let i=0;i<hs
 function jump(i){if(i<0||i>=sn.length)return;vi=i;renderBoard();drawM();uEv(sn[vi].ev);}
 function uEv(s){if($('efill'))$('efill').style.width=(50+Math.max(-10,Math.min(10,s))*5)+'%';if($('escore'))$('escore').textContent=(s>0?'+':'')+s.toFixed(1);}
 function uClk(){const f=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if($('c-white')){$('c-white').textContent=f(wt);$('c-white').classList.toggle('active',tn==='w'&&!ov);}if($('c-black')){$('c-black').textContent=f(blt);$('c-black').classList.toggle('active',tn==='b'&&!ov);}}
-function endG(t){ov=true;clearInterval(tm);if($('status'))$('status').textContent='Fin';if($('rtitle'))$('rtitle').textContent=t;if($('bestc'))$('bestc').textContent=Math.max(1,Math.floor(hs.length*.65));if($('blundc'))$('blundc').textContent=Math.floor(hs.length*.1);if($('rmodal'))$('rmodal').classList.add('open');}
-function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{});}
-function resetGame(){if(location.hash)history.replaceState(null,'',' ');init();}
-function gUrl(){return location.origin+location.pathname+'#g='+btoa(unescape(encodeURIComponent(JSON.stringify({b:bd,t:tn,h:hs,lm}))));}
-function copyLink(){const u=gUrl();if($('linkbox'))$('linkbox').value=u;navigator.clipboard?.writeText(u).catch(()=>{});alert('Lien copié !');}
-function apC(c){try{const d=JSON.parse(decodeURIComponent(escape(atob(c))));bd=d.b;tn=d.t;hs=d.h||[];lm=d.lm||null;const ev=evB(bd)/100;sn.push({b:cln(bd),lm,ev});vi=sn.length-1;setMode('online');flipped=(tn==='b');renderBoard();drawM();uEv(ev);return true;}catch(e){return false;}}
-function loadLink(){const v=$('pastebox')?$('pastebox').value.trim():'';const c=v.includes('#g=')?v.split('#g=')[1]:v;if(apC(c))alert('Partie chargée !');else alert('Lien invalide.');}
-renderBots();init();if(location.hash.startsWith('#g='))apC(location.hash.slice(3));
-</script>
-</body>
-</html>
