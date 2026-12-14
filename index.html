@@ -227,6 +227,40 @@ window.addEventListener('DOMContentLoaded', () => {
     initGame();
   }
 });
+function resetGame(){ init(); }
+function endGame(r){ endG(r); }
+function endG(r){
+  ov=true; clearInterval(tm);
+  if($('status'))$('status').textContent=r;
+  if($('rtitle'))$('rtitle').textContent=r;
+  if($('rmodal'))$('rmodal').classList.add('open');
+}
+function toggleFS(){
+  if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+}
+function gUrl(){
+  const d=btoa(JSON.stringify({bd,tn,cs,ep,hs,wt,blt}));
+  return location.origin+location.pathname+'#g='+d;
+}
+function copyLink(){
+  const u=gUrl();if($('linkbox'))$('linkbox').value=u;
+  navigator.clipboard?.writeText(u);alert('Lien de la partie copié !');
+}
+function loadLink(){
+  try{
+    const raw=($('pastebox')?.value||location.hash).split('#g=')[1];
+    if(!raw)return;const d=JSON.parse(atob(raw));
+    bd=d.bd;tn=d.tn;cs=d.cs;ep=d.ep;hs=d.hs||[];wt=d.wt||600;blt=d.blt||600;
+    ov=false;sn=[{b:cln(bd),lm:null,ev:evB(bd)/100}];vi=0;
+    renderBoard();drawM();uEv(sn[0].ev);uClk();
+  }catch(e){alert('Lien invalide');}
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  renderBots();
+  if(location.hash.startsWith('#g='))loadLink();
+  else resetGame();
+});
 </script>
 </body>
 </html>
