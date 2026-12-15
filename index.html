@@ -542,5 +542,17 @@ function init() {
 
 window.addEventListener('DOMContentLoaded', init);
 </script>
+  function forceBoard() {
+  var b = document.getElementById('board');
+  if (!b || b.children.length > 0) return;
+  for (var i = 0; i < 64; i++) {
+    var d = document.createElement('div');
+    var r = Math.floor(i / 8);
+    var c = i % 8;
+    d.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+    b.appendChild(d);
+  }
+}
+setTimeout(forceBoard, 400);
 </body>
 </html>  
