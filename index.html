@@ -223,7 +223,10 @@ function toggleFS(){if(!document.fullscreenElement)document.documentElement.requ
 function gUrl(){return location.origin+location.pathname+'#g='+btoa(JSON.stringify({bd,tn,cs,ep,hs,wt,blt}));}
 function copyLink(){const u=gUrl();$('linkbox').value=u;navigator.clipboard?.writeText(u);alert('Lien de la partie copié !');}
 function loadLink(){try{const raw=($('pastebox').value||location.hash).split('#g=')[1];if(!raw)return;const d=JSON.parse(atob(raw));bd=d.bd;tn=d.tn;cs=d.cs;ep=d.ep;hs=d.hs||[];wt=d.wt||600;blt=d.blt||600;ov=false;sn=[{b:cln(bd),lm:null,ev:evB(bd)/100}];vi=0;renderBoard();drawM();uEv(sn[0].ev);uClk();}catch(e){alert('Lien invalide');}}
-renderBots();if(location.hash.startsWith('#g='))loadLink();else resetGame();
+ renderBots();if(location.hash.startsWith('#g='))loadLink();else resetGame();
+    .bwrap{width:min(92vw,620px);aspect-ratio:1/1;border:4px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;position:relative;display:block}
+  .board{display:grid;grid-template-columns:repeat(8,12.5%);grid-template-rows:repeat(8,12.5%);width:100%;height:100%}
+  
 </script>
 </body>
 </html>
