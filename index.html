@@ -107,7 +107,7 @@
     </div>
     <div style="display:flex;gap:8px;margin-top:10px">
       <button style="flex:1" onclick="endGame('Abandon')">Abandonner</button>
-      <button class="pri" style="flex:1" onclick="document.getElementById('rmodal').classList.add('open')">Bilan</button>
+      <button class="pri" style="flex:1" onclick="uStats();document.getElementById('rmodal').classList.add('open')">Bilan</button>
     </div>
   </section>
 </main>
@@ -277,7 +277,7 @@ function promo(t) {
   if (!pp) return;
   pp.pp = t; const m = pp; pp = null; ex(m);
 }
- function ex(m) {
+function ex(m) {
   const p = bd[m.f.r][m.f.c], cap = bd[m.t.r][m.t.c];
   if (m.ep) bd[m.f.r][m.t.c] = null;
   bd[m.t.r][m.t.c] = m.pp ? (p[0] + m.pp) : p;
@@ -489,7 +489,18 @@ function endGame(r) { endG(r); }
 function endG(r) {
   ov = true; clearInterval(tm);
   $('status').textContent = r; $('rtitle').textContent = r;
-  $('rmodal').classList.add('open');
+  uStats(); $('rmodal').classList.add('open');
+}
+
+function uStats() {
+  let best = 0, blund = 0;
+  for (let i = 1; i < sn.length; i++) {
+    const diff = Math.abs(sn[i].ev - sn[i - 1].ev);
+    if (diff < 0.35) best++;
+    if (diff > 2.0) blund++;
+  }
+  $('bestc').textContent = String(best);
+  $('blundc').textContent = String(blund);
 }
 
 function toggleFS() {
@@ -532,4 +543,4 @@ function init() {
 window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
-</html> 
+</html>  
