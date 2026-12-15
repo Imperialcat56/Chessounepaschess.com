@@ -221,5 +221,20 @@ function copyLink(){const u=gUrl();$('linkbox').value=u;navigator.clipboard?.wri
 function loadLink(){try{const raw=($('pastebox').value||location.hash).split('#g=')[1];if(!raw)return;const d=JSON.parse(atob(raw));bd=d.bd;tn=d.tn;cs=d.cs;ep=d.ep;hs=d.hs||new Array();wt=d.wt||600;blt=d.blt||600;ov=false;sn=[{b:cln(bd),lm:null,ev:evB(bd)/100}];vi=0;renderBoard();drawM();uEv(sn[0].ev);uClk();}catch(e){alert('Lien invalide');}}
 renderBots();if(location.hash.startsWith('#g='))loadLink();else resetGame();
 </script>
+  function init(){
+  bd=[
+    ['bR','bN','bB','bQ','bK','bB','bN','bR'],
+    ['bP','bP','bP','bP','bP','bP','bP','bP'],
+    [null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null],
+    ['wP','wP','wP','wP','wP','wP','wP','wP'],
+    ['wR','wN','wB','wQ','wK','wB','wN','wR']
+  ];
+  tn='w';sl=null;lg=new Array();lm=null;ov=false;pp=null;hs=new Array();cs={wK:1,wQ:1,bK:1,bQ:1};ep=null;wt=600;blt=600;sn=[{b:cln(bd),lm:null,ev:0}];vi=0;
+  clearInterval(tm);tm=setInterval(()=>{if(ov)return;if(tn==='w'){wt--;if(wt<=0)endG('Temps écoulé');}else{blt--;if(blt<=0)endG('Temps écoulé');}uClk();},1000);
+  uClk();renderBoard();drawM();uEv(0);if($('status'))$('status').textContent='En cours';
+}
 </body>
 </html>
