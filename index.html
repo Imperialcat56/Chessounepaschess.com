@@ -119,6 +119,10 @@
   </div>
 </div></div>
 <script>
+  window.onerror = function(msg, url, line) {
+  const b = document.getElementById('board');
+  if (b) b.innerHTML = '<div style="padding:20px;color:red;font-weight:bold;background:#fff">ERREUR Ligne ' + line + ' : ' + msg + '</div>';
+}; et 
 const BOTS=[{n:"001",name:"Martin",elo:500,d:1,b:.65},{n:"002",name:"Lucas",elo:600,d:1,b:.55},{n:"003",name:"Camille",elo:700,d:1,b:.45},{n:"004",name:"Noémie",elo:800,d:1,b:.35},{n:"005",name:"Enzo",elo:900,d:1,b:.25},{n:"006",name:"Sami",elo:1000,d:2,b:.45},{n:"007",name:"Chloé",elo:1100,d:2,b:.35},{n:"008",name:"Nelson",elo:1200,d:2,b:.28},{n:"009",name:"Julien",elo:1300,d:2,b:.2},{n:"010",name:"Sarah",elo:1400,d:2,b:.14},{n:"011",name:"Karim",elo:1500,d:2,b:.08},{n:"012",name:"Elena",elo:1600,d:3,b:.3},{n:"013",name:"Maxime",elo:1700,d:3,b:.2},{n:"014",name:"Sofia",elo:1800,d:3,b:.12},{n:"015",name:"Alexandre",elo:1900,d:3,b:.06},{n:"016",name:"Victor",elo:2000,d:3,b:.02},{n:"017",name:"Levy Rozman",elo:2350,d:3,b:.01},{n:"018",name:"Hikaru",elo:2750,d:3,b:0},{n:"019",name:"Bobby Fischer",elo:2780,d:3,b:0},{n:"020",name:"Magnus",elo:2880,d:3,b:0}];
 const U={wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",bK:"♚",bQ:"♛",bR:"♜",bB:"♝",bN:"♞",bP:"♟"},V={P:100,N:320,B:330,R:500,Q:900,K:20000};
 let bd=[],tn='w',sl=null,lg=[],lm=null,flipped=false,md='bot',bt=BOTS[18],ov=false,pp=null,hs=[],sn=[],vi=0,wt=600,blt=600,tm=null,cs={wK:1,wQ:1,bK:1,bQ:1},ep=null;
